@@ -382,6 +382,51 @@ tasks.register('verifyCoreJar') {
     }
 }
 
+// Browser autorouting demo (examples/browser-demo): the unmodified freerouting-core JAR runs in the
+// page on CheerpJ. Opt-in only; deliberately not wired into build or check.
+def browserDemoDir = layout.projectDirectory.dir('examples/browser-demo')
+def browserDemoCoreJar = tasks.named('coreJar', Jar).flatMap { it.archiveFile }
+
+def compileBrowserDemoBridge = tasks.register('compileBrowserDemoBridge', JavaCompile) {
+    description = 'Compiles the browser demo routing bridge against freerouting-core.'
+    source = browserDemoDir.dir('engine/src/main/java')
+    classpath = files(browserDemoCoreJar) + configurations.cliRuntimeClasspath
+    destinationDirectory = layout.buildDirectory.dir('browser-demo/classes')
+    options.encoding = 'UTF-8'
+}
+
+def browserDemoBridgeJar = tasks.register('browserDemoBridgeJar', Jar) {
+    description = 'Packages the browser demo routing bridge.'
+    archiveFileName = 'browser-routing-bridge.jar'
+    destinationDirectory = layout.buildDirectory.dir('browser-demo/libs')
+    from compileBrowserDemoBridge
+}
+
+def browserDemoClasspath = tasks.register('browserDemoClasspath') {
+    description = 'Writes the CheerpJ classpath order of the browser demo engine JARs.'
+    def bridgeJar = browserDemoBridgeJar.flatMap { it.archiveFile }
+    def runtimeJars = configurations.cliRuntimeClasspath
+    def output = layout.buildDirectory.file('browser-demo/classpath.json')
+    inputs.files(bridgeJar, browserDemoCoreJar, runtimeJars)
+    outputs.file(output)
+    doLast {
+        def names = [bridgeJar.get().asFile.name, browserDemoCoreJar.get().asFile.name] +
+            runtimeJars.files.collect { it.name }
+        output.get().asFile.text = groovy.json.JsonOutput.prettyPrint(
+            groovy.json.JsonOutput.toJson([jars: names])) + '\n'
+    }
+}
+
+tasks.register('browserDemoEngine', Sync) {
+    group = 'build'
+    description = 'Copies the browser demo engine JARs and classpath.json into examples/browser-demo/public/engine.'
+    from(browserDemoBridgeJar)
+    from(browserDemoCoreJar)
+    from(configurations.cliRuntimeClasspath)
+    from(browserDemoClasspath)
+    into(browserDemoDir.dir('public/engine'))
+}
+
 tasks.register('executableJar', Jar) {
     archiveBaseName = 'freerouting-current'
     archiveVersion = ''
