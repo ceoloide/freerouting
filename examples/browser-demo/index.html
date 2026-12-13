@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Board data stays on this machine: no styles or fonts from other origins (KiCanvas would
+         otherwise fetch Google Fonts). The only third-party origin is the CheerpJ runtime. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="style-src 'self' 'unsafe-inline' https://cjrtnc.leaningtech.com; font-src 'self' https://cjrtnc.leaningtech.com"
+    />
+    <title>Freerouting in the browser</title>
+    <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="/vendor/kicanvas/kicanvas.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

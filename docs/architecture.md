@@ -101,6 +101,7 @@ are subscription-local so reconnecting or additional clients receive the current
 | `docs/` | User documentation, developer notes, issue analyses, and design references. |
 | `integrations/` | Packaging and integration assets for external PCB tool workflows. |
 | `scripts/` | Automation, benchmarking, and comparison scripts. |
+| `examples/` | Example boards and the [browser demo](../examples/browser-demo/README.md), which runs the `freerouting-core` JAR inside a web page on CheerpJ. |
 
 ## Navigation Guide
 
@@ -449,6 +450,7 @@ scoring (`core.scoring`), CLI result manifests (`core.results`), and board libra
 
 Single-entry, in-memory headless routing facade (`FreeroutingHeadlessEngine`, `HeadlessRoutingRequest`, `HeadlessRoutingResult`, `CancellationToken`, `HeadlessRoutingProgressListener`).
 Acts as the primary driving port of the routing engine, executing board parsing, settings resolution, pipeline execution, DRC, and SES serialization synchronously on the caller thread without requiring disk I/O, daemon schedulers, GUI managers, or cloud telemetry. Designed for embedding in WebAssembly (TeaVM, CheerpJ), Web Workers, CLI pipelines, microservices, and in-memory unit tests.
+The [browser demo](../examples/browser-demo/README.md) drives it from a web page through a small bridge (`app.freerouting.demo.BrowserRoutingBridge`, built only by the opt-in `./gradlew browserDemoEngine`).
 
 ### `app.freerouting.settings`
 
